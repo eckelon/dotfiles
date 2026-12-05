@@ -108,7 +108,30 @@ autocmd("BufWritePre", {
   end,
 })
 
-vim.lsp.enable({ "basedpyright", "ruff", "ts_ls", "gopls", "bashls" })
+-- Eclipse JDT LS (EPL-2.0): the open-source Java server. Installed in ~/.local/share/jdtls and run
+-- on the Temurin JDK already on this machine. Same cmd as lspconfig's default (one -data dir per
+-- project) but with our launcher and JAVA_HOME.
+vim.lsp.config("jdtls", {
+  cmd = function(dispatchers, config)
+    local data = vim.fn.stdpath("cache") .. "/jdtls/" .. vim.fn.fnamemodify(config.root_dir or ".", ":p:h:t")
+    return vim.lsp.rpc.start(
+      { vim.fn.expand("~/.local/share/jdtls/bin/jdtls"), "-data", data },
+      dispatchers,
+      { cwd = config.cmd_cwd, env = { JAVA_HOME = "/Library/Java/JavaVirtualMachines/temurin-27.jdk/Contents/Home" } }
+    )
+  end,
+  settings = {
+    java = {
+      import = {
+        -- Eclipse's Gradle importer needs a JDK its Groovy can read; this project's JDK is too new,
+        -- so .classpath/.project at the root tell jdtls where the sources are instead.
+        gradle = { enabled = false },
+      },
+    },
+  },
+})
+
+vim.lsp.enable({ "basedpyright", "ruff", "ts_ls", "gopls", "bashls", "jdtls" })
 
 -- Which-key: popup with keymap descriptions on <leader> (reads the desc= fields)
 require("which-key").setup()
