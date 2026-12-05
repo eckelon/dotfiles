@@ -1,17 +1,13 @@
 #!/usr/bin/env bash
-# gentle-ai in its own sandbox: ~/.pi/agent and the rest of the setup stay untouched.
-# Cwd = $HOME on purpose: everything under $HOME lands inside the session worktree, so pi
-# never asks for external-path access.
-export PI_CODING_AGENT_DIR="$HOME/gentle/agent"
-export GENTLE_AI_HOME="$HOME/gentle/state"
-export GENTLE_AI_PI_CONFIG_DIR="$HOME/gentle/pi-config"
-export GENTLE_PI_CONFIG_HOME="$HOME/gentle/pi-config"
+# gentle-shell (oficial) con la config de esta maquina: sandbox en ~/gentle, nada de ~/.pi/agent.
+# Lo unico propio es lo que el launcher no decide: delegacion total, la key de nan y arrancar en $HOME
+# (asi todo lo que hay bajo el home queda dentro del worktree y no salta el dialogo de rutas externas).
 export GENTLE_PI_ORCHESTRATOR_MODE=full-delegation
+# sin esto gentle-pi escribe su config en ~/.pi/gentle-ai, fuera del sandbox.
+export GENTLE_PI_CONFIG_HOME="$HOME/gentle/pi-config"
 
-# gentle-pi registers the "nan" provider and authenticates only via NAN_API_KEY (or a key
-# saved by /login). Without one the catalog is empty and pi prints "No models available".
-# On the homelab the key lives in the rendered env, which is rewritten on every render, so a
-# read that lands mid-render must not hand pi an empty key silently:
+# gentle-pi registra el provider "nan" y lee la key de NAN_API_KEY. En el homelab vive en el env
+# renderizado, que se reescribe: una lectura a medias no debe pasar una key vacia en silencio.
 if [ -z "${NAN_API_KEY:-}" ] && [ -r /run/homelab/homelab.env ]; then
 	key=$(sed -n 's/^OPENAI_API_KEY=//p' /run/homelab/homelab.env | tr -d '\r"')
 	if [ -n "$key" ]; then
@@ -22,4 +18,4 @@ if [ -z "${NAN_API_KEY:-}" ] && [ -r /run/homelab/homelab.env ]; then
 fi
 
 cd "$HOME"
-exec pi --agent-dir "$PI_CODING_AGENT_DIR" "$@"
+exec "$HOME/gentle/agent/npm/node_modules/.bin/gentle-shell" --home "$HOME/gentle/agent" "$@"
