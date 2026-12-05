@@ -197,10 +197,10 @@ contains three files:
 ## Eclipse
 
 The install is `~/eclipse/java-2026-09/Eclipse.app` (not `/Applications`, that path is stale).
-Its `eclipse.ini` and its `dropins/` directory are tracked in `home/eclipse/...`, so the
-install-level settings survive a chezmoi apply. **Caveat:** the app bundle name carries the
-release (`java-2026-09`); installing a newer release lands in a new directory and neither the
-ini nor the dropin apply there automatically.
+Its `eclipse.ini` is tracked in `home/eclipse/...`, so the install-level settings survive a
+chezmoi apply. **Caveat:** the app bundle name carries the release (`java-2026-09`); installing
+a newer release lands in a new directory and the tracked ini does not apply there automatically.
+No dropin bundle is installed: fonts and the Package Explorer behave as Eclipse ships them.
 
 - **The sponsor popup at startup** has two independent sources, both now switched off in the
 tracked `eclipse.ini`:
@@ -209,54 +209,27 @@ tracked `eclipse.ini`:
   - `-Dorg.eclipse.oomph.setup.notification=false` — the branding *notification* annotation
     (`https://www.eclipse.org/sponsor/ide/?scope=...`, label `SPONSOR`), opened by
     `NotificationViewPart` in an internal tab. Nothing to do with the donate flag.
-  The old 0444 empty `brandingNotificationURIs.txt` / `notificationURIs.txt` in `dot_eclipse`
-  are only the "don't nag again" memory files and never stopped the popup on their own. Keep
-  them; they are harmless.
+  `~/.eclipse/org.eclipse.oomph.setup/setups/brandingNotificationURIs.txt` and
+  `notificationURIs.txt` are the "already shown" memory of those two paths. They used to be
+  tracked as empty 0444 files, which never stopped the popup (an empty list means "nothing shown
+  yet"); nothing in this repo tracks them now and Oomph no longer reads or writes them because
+  both properties above short-circuit that code. If the popup ever comes back, check the two
+  `-D` flags first.
 - **Heap** is pinned in the same `eclipse.ini`: `-Xms1g -Xmx4g` (16 GB machine — the JVM's own
   ceiling was already 4 GB, the gain is committing 1 GB instead of starting at 8 MB).
-- **Fonts and the Package Explorer tree** come from a small local bundle that
-  `home/run_onchange_after_install-eclipse-dropin.sh.tmpl` compiles and copies into
-  `<install>/dropins/`. Nothing compiled is versioned: the Java source, the manifest and
-  `plugin.xml` live inside that script, so editing them makes chezmoi rebuild on the next
-  apply (rebuild by hand: `chezmoi execute-template <
-  home/run_onchange_after_install-eclipse-dropin.sh.tmpl | sh`). The script aborts if
-  `plugin.xml` is not at the jar root (a bundle without it installs
-  cleanly, logs nothing and contributes no extension) and keeps the `bundles.info` entry
-  pointing at the version it installs. The bundle runs on `org.eclipse.ui.startup` and:
-  - scales the theme UI fonts (`dialogfont`, `bannerfont`, `headerfont`) by 15% from the system
-    font (`UI_SCALE` in the script), which grows dialogs and wizards. **macOS menus cannot be
-    changed**: SWT's `Menu` is a native `NSMenu` and takes its font from the OS, so the menu bar
-    and the context menus only react to the macOS display/text settings.
-  - writes the editor fonts (JetBrainsMono Nerd Font Mono, 12) into the workbench preference
-    store on **every start, for every workspace** — a preferences file would not work, because
-    those keys are read through `ScopedPreferenceStore`, which has no `ConfigurationScope`
-    fallback. Consequence: changing the font in *Colors and Fonts* is reverted on restart.
-    The face/size live in `ExpandStartup.java`.
-  - expands the Package Explorer 3 s after startup (retry at 8 s), and only the `src` branch:
-    the folders leading to a source folder named `src` are opened and `src` is expanded down to
-    `.java` level. `IFile` / `ICompilationUnit` stay collapsed so class members never spill into
-    the tree, and everything else (JRE library, other folders) stays closed. JDT does not
-    persist expansion state, so there is no preference for this. It logs to `.metadata/.log`
-    (`fonts set to ...`, `[attempt 1] expanded N nodes`) — check there first if it misbehaves.
-  Everything the bundle does happens inside a `Display.asyncExec`: `earlyStartup` runs on a
-  background job thread, and both the font registry (creates SWT `Font`/`Device` resources) and
-  the preference listeners behind the editor fonts (they touch `StyledText`) throw
-  `SWTException: Invalid thread access` otherwise — that showed up as a "Multiple problems have
-  occurred" dialog at startup.
-  Neither the jar nor `bundles.info` is versioned: p2's dropins reconcile rewrites the list
-  from the jars it finds, and the run_onchange script rebuilds the jar. Only one
-  `local.expand_*.jar` belongs in `dropins/`.
 - **The dark theme is not an Eclipse setting**: Eclipse's packaged themes are only `Dark`
   and `Light`, and on macOS it follows the system dark mode. The old "Classic" 3.x theme was
-  removed from the platform (commit `8059976`). The current setup uses the community
-  **Planet Themes** plugin (PyvesB, update site
-  `https://raw.githubusercontent.com/PyvesB/eclipse-planet-themes/updatesite`, theme `Moon`)
-  which has to be installed once by hand — it is not versioned here.
+  removed from the platform (commit `8059976`). The setup used the community **Planet Themes**
+  plugin (PyvesB, update site
+  `https://raw.githubusercontent.com/PyvesB/eclipse-planet-themes/updatesite`, theme `Moon`),
+  which has to be installed by hand and is not installed in `java-2026-09` — requesting that
+  theme id anywhere only logs "theme not found; falling back to default theme".
 
 What still has to be set **inside each workspace** cannot be tracked as a dotfile: run
 `scripts/eclipse-workspace-settings.sh` (no arguments covers `~/Developer/2dgame` and
-`~/eclipse-workspace`, or pass workspace paths). It sets the `Moon` theme and keeps Oomph out
-of the startup list. **Close Eclipse first**: it rewrites its own preferences on exit.
+`~/eclipse-workspace`, or pass workspace paths). It sets the `Moon` theme id — which needs
+Planet Themes installed, else it falls back with a warning — and keeps Oomph out of the
+startup list. **Close Eclipse first**: it rewrites its own preferences on exit.
 
 Package Explorer nesting (`Package Presentation → Hierarchical`) has no preference behind
 it — it is view state (`layout=1` in the view's memento), so it is per-workspace and must be
