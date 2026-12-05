@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# gentle-ai in its own sandbox: ~/.pi/agent and the rest of the setup stay untouched.
+# Cwd = $HOME on purpose: everything under $HOME lands inside the session worktree, so pi
+# never asks for external-path access.
+export PI_CODING_AGENT_DIR="$HOME/gentle/agent"
+export GENTLE_AI_HOME="$HOME/gentle/state"
+export GENTLE_AI_PI_CONFIG_DIR="$HOME/gentle/pi-config"
+export GENTLE_PI_CONFIG_HOME="$HOME/gentle/pi-config"
+export GENTLE_PI_ORCHESTRATOR_MODE=full-delegation
+
+# gentle-pi registers the "nan" provider and authenticates only via NAN_API_KEY (or a key
+# saved by /login). Without one the catalog is empty and pi prints "No models available".
+# On the homelab the key lives in the rendered env, which is rewritten on every render, so a
+# read that lands mid-render must not hand pi an empty key silently:
+if [ -z "${NAN_API_KEY:-}" ] && [ -r /run/homelab/homelab.env ]; then
+	key=$(sed -n 's/^OPENAI_API_KEY=//p' /run/homelab/homelab.env | tr -d '\r"')
+	if [ -n "$key" ]; then
+		export NAN_API_KEY="$key"
+	else
+		echo "pi-gentle: /run/homelab/homelab.env has no OPENAI_API_KEY — pi will print 'No models available' (use /login)." >&2
+	fi
+fi
+
+cd "$HOME"
+exec pi --agent-dir "$PI_CODING_AGENT_DIR" "$@"
