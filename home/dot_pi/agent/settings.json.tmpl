@@ -22,10 +22,6 @@
       ]
     },
     {
-      "source": "npm:context-mode",
-      "skills": ["!skills/ctx-*"]
-    },
-    {
       "source": "npm:pi-lens",
       "skills": ["!skills/pi-lens-write-*"]
     },
@@ -33,6 +29,7 @@
     "npm:@ff-labs/pi-fff",
     "npm:@nguyenquangthai/pi-omp-theme"
   ],
+  "defaultTools": ["+codemode"],
   "lastChangelogVersion": "1.3.0",
   "defaultThinkingLevel": {{ if .is_work }}"high"{{ else }}"max"{{ end }},
   "piOmpTheme": {
@@ -63,5 +60,10 @@
   "tuiMode": "fullscreen",
   "extensions": [
     "-builtin:mcp"
-  ]
+  ],
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.5.3",
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
+    "{\"source\":\"npm:@nguyenquangthai/pi-omp-theme\",\"scope\":\"user\"}": "1.0.26"
+  }
 }
