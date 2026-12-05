@@ -11,7 +11,9 @@
   "followUpMode": "all",
   "externalEditor": "nvim",
   "packages": [
+{{- if not (or (eq .chezmoi.hostname "homelab") .is_work) }}
     "npm:pi-mcp-adapter",
+{{- end }}
     {
       "source": "git:github.com/DietrichGebert/ponytail",
       "skills": [
@@ -30,7 +32,7 @@
     "npm:@nguyenquangthai/pi-omp-theme"
   ],
   "defaultTools": ["+codemode"],
-  "lastChangelogVersion": "1.3.0",
+  "lastChangelogVersion": "1.8.0",
   "defaultThinkingLevel": {{ if .is_work }}"high"{{ else }}"max"{{ end }},
   "piOmpTheme": {
     "preset": "claude",
@@ -58,9 +60,11 @@
     "anthropicExtraUsage": true
   },
   "tuiMode": "fullscreen",
+{{- if not (or (eq .chezmoi.hostname "homelab") .is_work) }}
   "extensions": [
     "-builtin:mcp"
   ],
+{{- end }}
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.5.3",
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",

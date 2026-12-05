@@ -168,6 +168,11 @@ Commit title: the main purpose of the change, as the user frames it (e.g.
 "lighten nvim config"); everything else goes in the body. Never mention
 sessions, agents, AI, dates or meta-work in commit messages.
 
+**Never rewrite history.** No `rebase`, no `reset --hard` onto upstream, no
+force-push, no amending anything already pushed. Divergence is solved with a
+`git merge` and explicit conflict resolution, so every commit keeps the hash
+and the shape it was authored with.
+
 ## Common commands
 
 - Bootstrap a new machine: `chezmoi init --apply eckelon`
