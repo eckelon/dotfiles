@@ -7,8 +7,12 @@ BREWFILE="$SCRIPT_DIR/Brewfile"
 brew autoremove
 brew bundle dump --file="$BREWFILE" --force
 
-# Remove dependency-only formulae, keep only top-level
-LEAVES=$(brew leaves)
+# Keep what was asked for by hand. `brew leaves` also drops explicitly installed
+# formulae that something else depends on (node, ripgrep), so ask brew instead.
+ON_REQUEST=$(brew info --json=v2 --installed | python3 -c 'import json,sys
+for f in json.load(sys.stdin)["formulae"]:
+    if any(i.get("installed_on_request") for i in f.get("installed", [])):
+        print(f["full_name"])')
 tmp=$(mktemp)
 
 while IFS= read -r line; do
@@ -17,7 +21,7 @@ while IFS= read -r line; do
       ;;
     brew\ *)
       pkg=$(echo "$line" | sed 's/brew "\([^"]*\)".*/\1/')
-      if echo "$LEAVES" | grep -qx "$pkg"; then
+      if echo "$ON_REQUEST" | grep -qx "$pkg"; then
         echo "$line"
       fi
       ;;
