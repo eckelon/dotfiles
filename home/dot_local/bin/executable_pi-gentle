@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# gentle-shell oficial, arrancando en $HOME: asi todo lo que hay bajo el home queda dentro del
-# worktree de la sesion y no salta el dialogo de acceso a rutas externas.
+# Official gentle-shell, started in $HOME: everything under the home then sits inside the
+# session worktree, so the external-path access dialog never fires.
+# --link reuses ~/.pi/agent (sign-ins, models, chats): the isolated home has no models.json
+# and starts with an empty auth.json, so without it there is no model to select.
 cd "$HOME"
-exec gentle-shell "$@"
+
+exec gentle-shell --link "$@"

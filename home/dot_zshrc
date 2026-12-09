@@ -72,15 +72,15 @@ export NVM_DIR="$HOME/.config/nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
-# gentle-shell (lo instala gentle-ai en ~/gentle). Bin oficial al final del PATH para no tapar
-# nada; el home ya esta persistido con `gentle-shell home <path>`.
+# gentle-shell (gentle-ai installs its home at ~/gentle). Official bin last in PATH so it
+# shadows nothing; the home is pinned with `gentle-shell home <path>`.
 path+=("$HOME/gentle/agent/npm/node_modules/.bin")
-# gentle-pi escribe su config aqui; sin esto se va a ~/.pi/gentle-ai, fuera del sandbox.
+# gentle-pi writes its config here; without it the config lands in ~/.pi/gentle-ai, outside the sandbox.
 export GENTLE_PI_CONFIG_HOME="$HOME/gentle/pi-config"
-# el orquestador nunca edita: todo va a subagentes escritores.
+# the orchestrator never edits: every write goes to a writer subagent.
 export GENTLE_PI_ORCHESTRATOR_MODE=full-delegation
-# el provider "nan" de gentle-pi lee la key de aqui.
+# gentle-pi's "nan" provider reads its key from the homelab env file (absent elsewhere: empty).
 export NAN_API_KEY="${NAN_API_KEY:-$(sed -n 's/^OPENAI_API_KEY=//p' /run/homelab/homelab.env 2>/dev/null)}"
 
 # bun completions
-[ -s "/home/eckelon/.bun/_bun" ] && source "/home/eckelon/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"

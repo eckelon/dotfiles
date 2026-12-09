@@ -30,6 +30,36 @@ it is not part of the `home/` source tree and is never deployed to Linux):
 ./brew/update-brewfile.sh
 ```
 
+## gentle-shell
+
+The binary is not tracked here (it is an npm global):
+
+```sh
+npm i -g gentle-pi      # macOS and Linux, brings its own pinned Gentle AI
+```
+
+npm 11 skips install scripts by default; that postinstall is what downloads the
+Gentle AI binary. On an upgrade, allow it explicitly:
+
+```sh
+npm i -g --allow-scripts=gentle-pi,protobufjs gentle-pi
+```
+
+What this repo does track is the wiring around it: `~/.local/bin/pi-gentle` (the
+launcher that starts it in `$HOME`) and the `GENTLE_PI_*` exports in `.zshrc`.
+
+Launch it as `pi-gentle` (or `gentle-shell --link`). The out-of-the-box home is
+isolated: it starts with an empty `auth.json`, no `models.json` and therefore no
+model to pick, so it answers "No models available". Make the shared home the
+default once per machine, then plain `gentle-shell` works too:
+
+```sh
+gentle-shell home link      # persists {"home": "link"} in ~/.gentle-shell/config.json
+```
+
+`gentle-shell home import-pi` is the alternative (it copies `auth.json`, not your
+`models.json`), which is why `--link` is the one wired here.
+
 ## Superkey
 
 Settings live in two places and are tracked separately:
