@@ -4,7 +4,7 @@ This repository manages dotfiles with [chezmoi](https://chezmoi.io). chezmoi
 keeps a *source* tree under `home/` and renders it into `$HOME`, writing real
 files (not symlinks) — so it works even with apps that rewrite their own config
 file in place. Apps that keep their settings in `UserDefaults` instead of a config
-file (Tinycast, Superkey) are handled by the capture + `defaults import` mechanism
+file are handled by the capture + `defaults import` mechanism
 described below.
 
 ## Requirements
@@ -97,27 +97,23 @@ Keybindings are in `home/dot_config/herdr/config.toml`.
 `.zwc` bytecode for faster shell startup. It is keyed to the hash of the zsh
 sources, so it only reruns when they change.
 
-## Tinycast (launcher)
+## OmniWM (window manager + launcher)
 
-Tinycast replaced Sol as the launcher and window manager. It keeps its config in
-`UserDefaults` rather than a config file, so it is managed the same way Superkey
-is: `scripts/capture-tinycast-settings.sh` exports the live preferences to
-`home/dot_config/tinycast/settings.plist`, and
-`run_onchange_after_apply-tinycast-settings.sh.tmpl` — keyed to that file's hash
-— runs `~/.config/tinycast/apply-defaults.sh`, which `defaults import`s it and
-restarts the app.
+OmniWM is the window manager and launcher: tiling, workspaces and a command
+palette. Its only managed file is `settings.luau`, a Luau text file deployed by
+`chezmoi apply`.
 
-`defaults import` replaces the whole domain, so `settings.plist` is the single
-source of truth: change settings in the GUI, then re-run the capture script or
-the next `chezmoi apply` reverts them.
+Unlike the old `defaults`-based apps there is no capture script: when the app's
+Settings UI rewrites the file, version the change with `chezmoi re-add`.
+`~/.config/omniwm/shell/` and `omniwm-config.d.luau` are app-generated and
+ignored (`home/.chezmoiignore`).
 
-`home/dot_config/tinycast/scripts/` holds the shell scripts that used to be Sol
-custom items. Tinycast does not auto-discover them: the registrations live in the
-`customCommands` key of `settings.plist`, so `defaults import` re-registers them
-on every machine. Add or edit one under **Settings → Commands** (the feature
-ships disabled), re-run the capture script, apply. That key is a `<data>` blob of
-JSON — `plutil -convert json` refuses a plist holding data, which is why the
-capture script lists the keys it drops with python instead of jq.
+OmniWM supersedes both Tinycast (window management + launcher) and Superkey
+(hyper key — OmniWM has a built-in Caps Lock / Right Command "System Hyper
+Trigger"). It must not run alongside another resident window manager.
+
+It lives in `/Applications/OmniWM.app`, installed via
+`brew install --cask omniwm`.
 
 ## Homelab profile (Linux/Ubuntu)
 
@@ -133,8 +129,8 @@ toolset from the official repos with pacman (eza, lazygit, bat, fd, ripgrep,
 fzf, zoxide, git-delta, neovim); on the Ubuntu homelab it apt-installs the same
 plus GitHub builds where apt ships stale versions (nvim, fzf, lazygit). On both
 it also installs herdr and pi, and sets zsh as the default shell. macOS-only
-configs (Tinycast, Superkey, Ghostty, `~/Library`, `~/.brew`) are excluded
-via `.chezmoiignore` — they never deploy to Linux. The root-level `brew/` directory (Brewfile tooling) is also
+configs (Ghostty, `~/Library`, `~/.brew`) are excluded via `.chezmoiignore` —
+they never deploy to Linux. The root-level `brew/` directory (Brewfile tooling) is also
 macOS-only and lives outside the `home/` source tree, so chezmoi never deploys it.
 
 Shared across platforms: zsh config, git config, lazygit config, herdr config +

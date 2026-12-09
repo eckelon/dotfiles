@@ -60,40 +60,13 @@ gentle-shell home link      # persists {"home": "link"} in ~/.gentle-shell/confi
 `gentle-shell home import-pi` is the alternative (it copies `auth.json`, not your
 `models.json`), which is why `--link` is the one wired here.
 
-## Superkey
+## OmniWM
 
-Settings live in two places and are tracked separately:
+OmniWM is the window manager and launcher: tiling, workspaces and a command
+palette. Its only managed file is `settings.luau`, a Luau text file deployed by
+`chezmoi apply`.
 
-| What | Where | How it restores |
-| --- | --- | --- |
-| App config (`.padl`) | `home/Library/Application Support/Superkey/750314.padl` | `chezmoi apply` copies it directly |
-| Plist preferences | `home/run_onchange_after_apply-superkey-settings.sh.tmpl` | `chezmoi apply` runs the script → writes `defaults` |
-| License (`.spadl`) | **Not tracked** in dotfiles (`*.spadl` is gitignored) | Reactivate on each machine |
-
-If you change Superkey preferences, regenerate the plist script:
-
-```sh
-./scripts/capture-superkey-settings.sh
-```
-
-### Restore on another machine
-
-```sh
-# 1. Install Superkey (if it's not in the Brewfile, restore already installed it)
-brew install --cask superkey
-
-# 2. Open Superkey once so it creates its directory, then close it
-open -a Superkey && sleep 2 && osascript -e 'quit app "Superkey"'
-
-# 3. Apply dotfiles (copies .padl and runs defaults write via run_onchange)
-chezmoi apply
-
-# 4. Force macOS to reload the defaults
-killall cfprefsd
-
-# 5. Open Superkey
-open -a Superkey
-```
-
-> ⚠️ The license (`.spadl`) is not synced. Reactivate it on each machine from the Superkey menu.
-> If Superkey was already open when you ran `chezmoi apply`, quit and reopen it so it picks up the new settings.
+Unlike the old `defaults`-based apps there is no capture script: when the app's
+Settings UI rewrites the file, version the change with `chezmoi re-add`.
+`~/.config/omniwm/shell/` and `omniwm-config.d.luau` are app-generated and
+ignored.
