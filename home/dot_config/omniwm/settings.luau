@@ -107,7 +107,7 @@ local settings: OmniWMSettings = {
         width = 5,
     },
     clipboard = {
-        historyEnabled = false,
+        historyEnabled = true,
         ignoredTypes = {},
         maxItemBytes = 8388608,
         maxItems = 200,
@@ -1111,7 +1111,7 @@ local settings: OmniWMSettings = {
             id = "openCommandPalette.menu",
         },
         {
-            binding = "Unassigned",
+            binding = "Left Command+Shift+C",
             id = "openCommandPalette.clipboard",
         },
         {
