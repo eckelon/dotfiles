@@ -33,3 +33,19 @@ Everything here is intentional and verified — read before you touch.
 
 No agent memory system. Persistent design decisions live in README.md or this file —
 cross-session continuity comes from pi sessions (`/resume`) and compaction.
+
+## Radius disabled (2026-12-11)
+
+Radius (Earendil's gateway; `radius.pi.dev`) is not used and must not show up. There is no
+"disable provider" switch in pi — the built-in provider and the "Sign in with Radius" entry in
+`/login` are compiled in, so the achievable state is:
+
+- `radiusIntroShown: true` — kills the Pi→Radius 3D morph that plays once on a fullscreen start
+  (the only piece that appeared without asking).
+- `sessionShareDestination: "gist"` — `/share` never uploads to Radius, not even via `auto`.
+- No `radius` credential in `auth.json` (only the `default` provider in `~/.pi/agent`, only `nan`
+  in `~/gentle/agent`), so no Radius models are listed and `/bug` offers the zip export.
+
+Do not `/login radius` and do not add a `radius` MCP server to `mcp.json`; either would bring the
+provider back into the model and tool lists. `~/gentle/agent/settings.json` (gentle-shell's home,
+not chezmoi-managed) carries the same two keys by hand.
