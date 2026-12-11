@@ -455,7 +455,7 @@ local settings: OmniWMSettings = {
             id = "focus.right",
         },
         {
-            binding = "Option+Tab",
+            binding = "Unassigned",
             id = "focusPrevious",
         },
         {
@@ -1314,7 +1314,7 @@ local settings: OmniWMSettings = {
     },
     windowSwitcher = {
         commandTab = "activeWorkspace",
-        enabled = false,
+        enabled = true,
         optionTab = "allWorkspaces",
         order = "omniLayout",
         scope = "allWorkspaces",
