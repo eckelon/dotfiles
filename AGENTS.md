@@ -124,7 +124,9 @@ plain TOML file deployed by `chezmoi apply` to `~/.config/turbo/config.toml`.
 Turbo's Settings window writes back to that same file, so GUI changes must be
 versioned with `chezmoi re-add`; it is symlink-friendly, since its writes replace
 the target and leave the link intact. The hotkeys replicate the old Tinycast
-settings. No custom shell commands were migrated.
+settings. No custom shell commands were migrated. The captured config enables
+file search (`launcher.files`) and window drag (`window_drag`) next to the
+palette, clipboard and snapping hotkeys.
 
 The hyper key is Right Command. Tinycast hotkeys with no Turbo equivalent are
 make-larger, make-smaller and switch-windows; `Maximize` on Hyper+F approximates
@@ -236,6 +238,8 @@ contains three files:
 - The Brewfile only contains **top-level packages**, not dependencies. When a package like `helmfile` is removed and its dependency `helm` should remain, `helm` must be explicitly installed (`brew install helm`) so it becomes a top-level package.
 - Packages that were once explicitly installed but are actually libraries (e.g., `gdbm`, `libffi`) should be uninstalled to keep the Brewfile clean. `brew autoremove` alone won't remove them if they're marked as "installed on request".
 - The `update-brewfile.sh` script should be run after any `brew install` or `brew uninstall` to keep the Brewfile in sync.
+- The Brewfile declares `cask "superkey"` and the local-tap `cask "eckelon/dotfiles/turbo"`; `omniwm` is no longer listed.
+- The Brewfile is one shared, machine-local snapshot: regenerating it on the work laptop overwrites what the personal machine recorded.
 
 ## Eclipse
 

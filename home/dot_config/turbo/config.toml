@@ -1,14 +1,48 @@
 [mouse]
 enabled = false
+buttons_enabled = true
+
+[mouse.smooth_scroll]
+enabled = true
+smoothness = "Regular"
+speed = 1.0
+acceleration = true
+trackpad_simulation_vertical = true
+trackpad_simulation_horizontal = true
+
+[mouse.scroll_modifiers]
+reverse_direction = false
+horizontal = "Shift"
+zoom = "Command"
+precise = "Option"
+
+[[mouse.buttons]]
+button = 3
+trigger = "Click"
+action = "Back"
+
+[[mouse.buttons]]
+button = 4
+trigger = "Click"
+action = "Forward"
+
+[[mouse.buttons]]
+button = 2
+trigger = "Hold"
+action = "MissionControl"
 
 [monitor]
 enabled = false
+brightness_keys = true
 
 [launcher]
+app_hotkeys = []
 calculator = true
 quicklinks_enabled = false
 commands_enabled = false
 commands = []
+items = []
+favourites = []
 
 [launcher.hotkey]
 key_code = 49
@@ -19,88 +53,169 @@ action = "lock-screen"
 
 [launcher.action_hotkeys.hotkey]
 key_code = 37
-modifiers = ["Command", "Shift"]
+modifiers = [
+    "Command",
+    "Shift",
+]
+
+[[launcher.quicklinks]]
+id = "google"
+name = "Search Google"
+keyword = "g"
+url = "https://www.google.com/search?q={query}"
+
+[[launcher.quicklinks]]
+id = "youtube"
+name = "Search YouTube"
+keyword = "yt"
+url = "https://www.youtube.com/results?search_query={query}"
+
+[[launcher.quicklinks]]
+id = "github"
+name = "Search GitHub"
+keyword = "gh"
+url = "https://github.com/search?q={query}"
 
 [launcher.clipboard]
 enabled = true
 max_items = 0
 retention_days = 0
+ignored_apps = [
+    "com.1password.1password",
+    "com.agilebits.onepassword7",
+    "com.bitwarden.desktop",
+    "com.apple.keychainaccess",
+    "com.apple.Passwords",
+    "me.proton.pass.electron",
+]
 paste_on_open = false
 
 [launcher.clipboard.hotkey]
 key_code = 8
-modifiers = ["Command", "Shift"]
+modifiers = [
+    "Command",
+    "Shift",
+]
 
 [launcher.files]
-enabled = false
+enabled = true
+scopes = [
+    "~/Desktop",
+    "~/Documents",
+    "~/Downloads",
+]
 
 [launcher.windows]
 enabled = true
 hotkeys_enabled = true
+gap = 0
+almost_maximize_percent = 90
 
 [[launcher.windows.hotkeys]]
 action = "LeftHalf"
 
 [launcher.windows.hotkeys.hotkey]
 key_code = 4
-modifiers = ["Control", "Option", "Shift", "Command"]
+modifiers = [
+    "Control",
+    "Option",
+    "Shift",
+    "Command",
+]
 
 [[launcher.windows.hotkeys]]
 action = "RightHalf"
 
 [launcher.windows.hotkeys.hotkey]
 key_code = 37
-modifiers = ["Control", "Option", "Shift", "Command"]
+modifiers = [
+    "Control",
+    "Option",
+    "Shift",
+    "Command",
+]
 
 [[launcher.windows.hotkeys]]
 action = "Center"
 
 [launcher.windows.hotkeys.hotkey]
 key_code = 8
-modifiers = ["Control", "Option", "Shift", "Command"]
+modifiers = [
+    "Control",
+    "Option",
+    "Shift",
+    "Command",
+]
 
 [[launcher.windows.hotkeys]]
 action = "AlmostMaximize"
 
 [launcher.windows.hotkeys.hotkey]
 key_code = 46
-modifiers = ["Control", "Option", "Shift", "Command"]
+modifiers = [
+    "Control",
+    "Option",
+    "Shift",
+    "Command",
+]
 
 [[launcher.windows.hotkeys]]
 action = "NextDisplay"
 
 [launcher.windows.hotkeys.hotkey]
 key_code = 45
-modifiers = ["Control", "Option", "Shift", "Command"]
+modifiers = [
+    "Control",
+    "Option",
+    "Shift",
+    "Command",
+]
 
 [[launcher.windows.hotkeys]]
 action = "PreviousDisplay"
 
 [launcher.windows.hotkeys.hotkey]
 key_code = 35
-modifiers = ["Control", "Option", "Shift", "Command"]
+modifiers = [
+    "Control",
+    "Option",
+    "Shift",
+    "Command",
+]
 
 [[launcher.windows.hotkeys]]
 action = "Maximize"
 
 [launcher.windows.hotkeys.hotkey]
 key_code = 3
-modifiers = ["Control", "Option", "Shift", "Command"]
+modifiers = [
+    "Control",
+    "Option",
+    "Shift",
+    "Command",
+]
 
 [launcher.snippets]
 enabled = false
+expansion = true
+paste_on_open = true
+snippets = []
 
 [launcher.keep_awake]
 enabled = false
+keep_display_on = true
 
 [launcher.color_picker]
 enabled = false
+format = "Hex"
 
 [launcher.emoji]
 enabled = false
+paste_on_open = true
 
 [launcher.camera]
 enabled = false
+mirror = true
 
 [hyper_key]
 enabled = true
@@ -109,10 +224,18 @@ include_shift = true
 quick_press = "Nothing"
 
 [window_drag]
-enabled = false
+enabled = true
+modifiers = [
+    "Control",
+    "Command",
+]
+swap_buttons = false
 
 [media_keys]
 enabled = false
+target = "LastActive"
+player = "com.spotify.client"
+when_not_running = "Launch"
 
 [app_icons]
 enabled = false
