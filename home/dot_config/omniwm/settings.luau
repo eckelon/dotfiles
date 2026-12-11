@@ -1099,7 +1099,7 @@ local settings: OmniWMSettings = {
             id = "overview.closeSelection",
         },
         {
-            binding = "Left Command+Space",
+            binding = "Unassigned",
             id = "openCommandPalette",
         },
         {
@@ -1119,7 +1119,7 @@ local settings: OmniWMSettings = {
             id = "openCommandPalette.commands",
         },
         {
-            binding = "Unassigned",
+            binding = "Command+Space",
             id = "openCommandPalette.applications",
         },
         {
