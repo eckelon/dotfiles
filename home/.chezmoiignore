@@ -8,6 +8,7 @@
 {{ if ne .chezmoi.os "darwin" }}
 .config/helium
 .config/omniwm
+.config/turbo
 Library
 .brew
 eclipse

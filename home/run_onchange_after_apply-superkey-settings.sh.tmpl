@@ -1,0 +1,29 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# Applies the Superkey Caps Lock layer: tap → Escape, held + hjkl → arrows.
+# Everything else stays off explicitly, because stale plist values from earlier
+# setups otherwise win — Superkey's own hyper remap too, since Turbo owns Right
+# Command.
+set -euo pipefail
+
+defaults write com.knollsoft.Superkey keyRemap -int 0
+defaults write com.knollsoft.Superkey capsLockRemapped -int 1
+defaults write com.knollsoft.Superkey capsLockKeycode -int -1
+defaults write com.knollsoft.Superkey executeQuickHyperKey -int 1
+defaults write com.knollsoft.Superkey quickHyperKeycode -int 53
+defaults write com.knollsoft.Superkey capsHjklArrows -int 1
+defaults write com.knollsoft.Superkey launchOnLogin -int 1
+
+defaults write com.knollsoft.Superkey capsWasdArrows -int 0
+defaults write com.knollsoft.Superkey hyperDeleteToForward -int 0
+defaults write com.knollsoft.Superkey seekOptions -int 0
+defaults write com.knollsoft.Superkey minAxCharCount -int 0
+
+killall cfprefsd 2>/dev/null || true
+
+if pgrep -qx Superkey; then
+  killall Superkey
+  sleep 1
+  open -a Superkey
+fi
+{{ end -}}
