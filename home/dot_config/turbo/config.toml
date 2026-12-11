@@ -218,7 +218,7 @@ enabled = false
 mirror = true
 
 [hyper_key]
-enabled = true
+enabled = false
 key = "RightCommand"
 include_shift = true
 quick_press = "Nothing"

@@ -118,9 +118,9 @@ It lives in `/Applications/OmniWM.app`, installed via
 ## Turbo (launcher + window manager)
 
 Turbo ([jamieweavis/turbo](https://github.com/jamieweavis/turbo), MIT, v0.1.9)
-provides the palette (`⌘Space`), clipboard history (`⌘⇧C`), the hyper key and
-window snapping. Its only managed file is `home/dot_config/turbo/config.toml`, a
-plain TOML file deployed by `chezmoi apply` to `~/.config/turbo/config.toml`.
+provides the palette (`⌘Space`), clipboard history (`⌘⇧C`) and window snapping.
+Its only managed file is `home/dot_config/turbo/config.toml`, a plain TOML file
+deployed by `chezmoi apply` to `~/.config/turbo/config.toml`.
 Turbo's Settings window writes back to that same file, so GUI changes must be
 versioned with `chezmoi re-add`; it is symlink-friendly, since its writes replace
 the target and leave the link intact. The hotkeys replicate the old Tinycast
@@ -128,9 +128,11 @@ settings. No custom shell commands were migrated. The captured config enables
 file search (`launcher.files`) and window drag (`window_drag`) next to the
 palette, clipboard and snapping hotkeys.
 
-The hyper key is Right Command. Tinycast hotkeys with no Turbo equivalent are
-make-larger, make-smaller and switch-windows; `Maximize` on Hyper+F approximates
-Tinycast's toggle-fullscreen.
+Turbo's own hyper key is off (`[hyper_key] enabled = false`, so no hidutil
+Right Command → F18 remap and no event tap). Superkey produces the ⌃⌥⇧⌘ chord and
+Turbo's seven Hyper+key window hotkeys are Carbon shortcuts that consume it.
+Tinycast hotkeys with no Turbo equivalent are make-larger, make-smaller and
+switch-windows; `Maximize` on Hyper+F approximates Tinycast's toggle-fullscreen.
 
 Turbo has no official Homebrew cask. `brew/Casks/turbo.rb` is a local cask, and
 it installs because `/opt/homebrew/Library/Taps/eckelon/homebrew-dotfiles` is a
@@ -156,8 +158,13 @@ Everything else it can do (Seek, wasd arrows, delete-forward) is off. Its
 preferences are applied by `home/run_onchange_after_apply-superkey-settings.sh.tmpl`
 with `defaults write com.knollsoft.Superkey`; the disables are written explicitly
 because leftover plist values win over a missing key. The Paddle license keys in
-that domain must never be touched. Turbo's hyper key stays Right Command:
-Superkey's own "Remap key to hyper key" is off (`keyRemap=0`).
+that domain must never be touched. Superkey is the only key remapper:
+`keyRemap=1`, `physicalKeycode=231` (Right Command), `hyperFlags=1966080`
+(⌃⌥⇧⌘), plus Caps Lock tap → Escape and held hjkl → arrows. Those `defaults`
+writes only record the state — the "Remap key to hyper key" GUI toggle
+(`togglePhysicalKeyRemap:`) is not automatable, so the run_onchange script and the
+LaunchAgent `com.user.superkey-hyper-remap` install the same Right Command → F18
+hidutil mapping themselves at apply and at login.
 
 ## Homelab profile (Linux/Ubuntu)
 

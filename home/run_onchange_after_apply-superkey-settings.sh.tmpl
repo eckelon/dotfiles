@@ -1,12 +1,17 @@
 {{- if eq .chezmoi.os "darwin" -}}
 #!/bin/bash
-# Applies the Superkey Caps Lock layer: tap → Escape, held + hjkl → arrows.
-# Everything else stays off explicitly, because stale plist values from earlier
-# setups otherwise win — Superkey's own hyper remap too, since Turbo owns Right
-# Command.
+# Applies the Superkey key layer: Right Command → ⌃⌥⇧⌘ hyper, Caps Lock tap →
+# Escape, held + hjkl → arrows. Superkey owns every physical remap; Turbo only
+# registers its Carbon shortcuts on the chord Superkey produces. Everything else
+# stays off explicitly, because stale plist values from earlier setups otherwise
+# win. These writes record the state only: the GUI "Remap key to hyper key"
+# toggle (togglePhysicalKeyRemap:) is what actually installs the hidutil mapping
+# of Right Command → the hyper flags.
 set -euo pipefail
 
-defaults write com.knollsoft.Superkey keyRemap -int 0
+defaults write com.knollsoft.Superkey keyRemap -int 1
+defaults write com.knollsoft.Superkey physicalKeycode -int 231
+defaults write com.knollsoft.Superkey hyperFlags -int 1966080
 defaults write com.knollsoft.Superkey capsLockRemapped -int 1
 defaults write com.knollsoft.Superkey capsLockKeycode -int -1
 defaults write com.knollsoft.Superkey executeQuickHyperKey -int 1
@@ -18,6 +23,9 @@ defaults write com.knollsoft.Superkey capsWasdArrows -int 0
 defaults write com.knollsoft.Superkey hyperDeleteToForward -int 0
 defaults write com.knollsoft.Superkey seekOptions -int 0
 defaults write com.knollsoft.Superkey minAxCharCount -int 0
+
+# The GUI toggle normally installs this mapping; `defaults write` alone does not.
+hidutil property --set '{"UserKeyMapping":[{"HIDKeyboardModifierMappingSrc":30064771303,"HIDKeyboardModifierMappingDst":30064771181}]}'
 
 killall cfprefsd 2>/dev/null || true
 
