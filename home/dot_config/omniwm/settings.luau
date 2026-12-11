@@ -1233,7 +1233,7 @@ local settings: OmniWMSettings = {
         overscrollVisibleStripPercent = 5,
         resizeStepPercent = 5,
         shrinkToFit = false,
-        singleWindowFit = "fill",
+        singleWindowFit = "container_primary_span",
         visibleContainerCount = 2,
     },
     overview = {
