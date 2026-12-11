@@ -49,3 +49,46 @@ Radius (Earendil's gateway; `radius.pi.dev`) is not used and must not show up. T
 Do not `/login radius` and do not add a `radius` MCP server to `mcp.json`; either would bring the
 provider back into the model and tool lists. `~/gentle/agent/settings.json` (gentle-shell's home,
 not chezmoi-managed) carries the same two keys by hand.
+
+## gentle-shell NaN provider (2026-12-11)
+
+Symptom that kept coming back after pi/gentle-pi updates:
+`Cannot find module '@earendil-works/pi-ai/api/openai-completions.lazy'` in
+`~/gentle/agent/npm/node_modules/gentle-pi/lib/nan-provider.ts`, every NaN model dead
+(`stopReason: error`, 0 turns, subagents "unavailable").
+
+Cause, measured with pi's own loader (jiti + `virtualModules`, `tryNative: false`):
+
+- pi resolves `@earendil-works/pi-ai` for extensions through an **exact-name** alias/virtual
+  module map (`@earendil-works/pi-ai`, `/compat`, `/models`, `/oauth`, `/providers/all`).
+  `@earendil-works/pi-ai/api/openai-completions.lazy` is not in it, so it falls through to real
+  resolution **relative to the extension file** — and the gentle prefix had no
+  `@earendil-works/pi-ai` there at all. `MODULE_NOT_FOUND`.
+- gentle-pi tries the lazy subpath first and falls back to `/compat` (which *is* mapped), so it
+  worked by accident, and died whenever that fallback chain shifted between pi releases or when
+  an npm install pruned the auto-installed peer mid-session.
+
+Fix (both layers, so neither pi's alias map nor npm churn can break it again):
+
+1. `~/gentle/agent/npm/package.json` declares the host's pi-ai as a real dependency:
+   `"@earendil-works/pi-ai": "file:../../../.bun/install/global/node_modules/@earendil-works/pi-ai"`.
+   npm symlinks it, tracks it in the lock, and drops it from prune lists. The lazy subpath now
+   resolves on the first try and the `/compat` fallback is not needed. Because it is a symlink to
+   the *current* global install, a `pi` upgrade automatically brings its own pi-ai — no version to
+   keep in sync by hand.
+2. `~/gentle/agent/settings.json` pins `"npm:gentle-pi@5.3.0"` instead of `npm:gentle-pi`, so a
+   published minor can no longer trigger an npm reinstall under a running session. Bump
+   deliberately: `pi install npm:gentle-pi@<new>` then edit the pin.
+
+Repair command if the link ever disappears (verified with `npm ci`, the harshest reinstall):
+
+```bash
+npm install "@earendil-works/pi-ai@file:/home/eckelon/.bun/install/global/node_modules/@earendil-works/pi-ai" \
+  --prefix /home/eckelon/gentle/agent/npm --legacy-peer-deps --no-audit --no-fund
+```
+
+Verify: `node -e "import('/home/eckelon/gentle/agent/npm/node_modules/@earendil-works/pi-ai/dist/api/openai-completions.lazy.js').then(m=>console.log(Object.keys(m)))"`
+→ `[ 'openAICompletionsApi' ]`, then `gentle-shell -p "say ok"`.
+
+Do **not** run `pi update` / `pi install` while a gentle-shell session is open: the install
+rewrites that same `node_modules` under the live process (that is what produced the 11:38 break).
