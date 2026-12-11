@@ -30,10 +30,12 @@
     "npm:pi-web-access",
     "npm:@ff-labs/pi-fff",
     "npm:@nguyenquangthai/pi-omp-theme",
-    "git:github.com/inosven/logseq-skills@2c4d61357899d96360f956e4a70af7b0dee97968"
+    "git:github.com/inosven/logseq-skills@2c4d61357899d96360f956e4a70af7b0dee97968",
+    "npm:gentle-engram",
+    "npm:pi-btw"
   ],
   "defaultTools": ["+codemode"],
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.9.0",
   "defaultThinkingLevel": {{ if .is_work }}"high"{{ else }}"max"{{ end }},
   "piOmpTheme": {
     "preset": "claude",
@@ -63,12 +65,14 @@
   "tuiMode": "fullscreen",
 {{- if not (or (eq .chezmoi.hostname "homelab") .is_work) }}
   "extensions": [
-    "-builtin:mcp"
+    "-builtin:mcp",
+    "-builtin:codemode"
   ],
 {{- end }}
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.5.3",
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.6.0",
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
-    "{\"source\":\"npm:@nguyenquangthai/pi-omp-theme\",\"scope\":\"user\"}": "1.0.26"
+    "{\"source\":\"npm:@nguyenquangthai/pi-omp-theme\",\"scope\":\"user\"}": "1.0.26",
+    "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1"
   }
 }
