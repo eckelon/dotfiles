@@ -4,16 +4,13 @@
 # Escape, held + hjkl → arrows. Superkey owns every physical remap; Turbo only
 # registers its Carbon shortcuts on the chord Superkey produces. Everything else
 # stays off explicitly, because stale plist values from earlier setups otherwise
-# win. These writes record the state only: the GUI "Remap key to hyper key"
-# toggle (togglePhysicalKeyRemap:) is what actually installs the hidutil mapping
-# of Right Command → the hyper flags.
+# win. capsLockRemapped and capsLockKeycode are app-owned engine state and are
+# never written here; the GUI "Remap key to hyper key" toggle is automated below.
 set -euo pipefail
 
 defaults write com.knollsoft.Superkey keyRemap -int 1
 defaults write com.knollsoft.Superkey physicalKeycode -int 231
 defaults write com.knollsoft.Superkey hyperFlags -int 1966080
-defaults write com.knollsoft.Superkey capsLockRemapped -int 1
-defaults write com.knollsoft.Superkey capsLockKeycode -int -1
 defaults write com.knollsoft.Superkey executeQuickHyperKey -int 1
 defaults write com.knollsoft.Superkey quickHyperKeycode -int 53
 defaults write com.knollsoft.Superkey capsHjklArrows -int 1
@@ -34,4 +31,30 @@ if pgrep -qx Superkey; then
   sleep 1
   open -a Superkey
 fi
+
+# The same click the GUI performs, so Superkey's engine activates and installs
+# its own mapping; a GUI hiccup must not fail the apply.
+osascript <<'APPLESCRIPT' || true
+tell application "Superkey" to reopen
+delay 1
+tell application "System Events" to tell process "Superkey"
+  set frontmost to true
+  repeat 6 times
+    if exists window 1 then exit repeat
+    delay 0.5
+  end repeat
+  delay 0.5
+  try
+    set tabBtn to checkbox "Hyperkey" of window 1
+    if value of tabBtn is 0 then click tabBtn
+  end try
+  delay 0.5
+  set cb to checkbox "Remap key to hyper key:" of group 1 of window 1
+  if value of cb is 1 then click cb
+  delay 0.6
+  click cb
+  delay 0.6
+  return (value of cb) as text
+end tell
+APPLESCRIPT
 {{ end -}}

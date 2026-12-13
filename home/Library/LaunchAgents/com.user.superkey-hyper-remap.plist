@@ -8,9 +8,11 @@
     <array>
         <string>/bin/sh</string>
         <string>-c</string>
-        <string>sleep 8; exec /usr/bin/hidutil property --set '{"UserKeyMapping":[{"HIDKeyboardModifierMappingSrc":30064771303,"HIDKeyboardModifierMappingDst":30064771181}]}'</string>
+        <string>/usr/bin/hidutil property --set '{"UserKeyMapping":[{"HIDKeyboardModifierMappingSrc":30064771303,"HIDKeyboardModifierMappingDst":30064771181}]}'</string>
     </array>
     <key>RunAtLoad</key>
     <true/>
+    <key>StartInterval</key>
+    <integer>10</integer>
 </dict>
 </plist>

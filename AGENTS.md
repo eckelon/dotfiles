@@ -161,10 +161,10 @@ because leftover plist values win over a missing key. The Paddle license keys in
 that domain must never be touched. Superkey is the only key remapper:
 `keyRemap=1`, `physicalKeycode=231` (Right Command), `hyperFlags=1966080`
 (⌃⌥⇧⌘), plus Caps Lock tap → Escape and held hjkl → arrows. Those `defaults`
-writes only record the state — the "Remap key to hyper key" GUI toggle
-(`togglePhysicalKeyRemap:`) is not automatable, so the run_onchange script and the
-LaunchAgent `com.user.superkey-hyper-remap` install the same Right Command → F18
-hidutil mapping themselves at apply and at login.
+writes only record the state: the run_onchange script clicks the "Remap key to
+hyper key" checkbox through AppleScript so Superkey's own engine installs the
+Right Command → F18 mapping, and the LaunchAgent `com.user.superkey-hyper-remap`
+re-installs that mapping every 10 s because Turbo strips F18 mappings on launch.
 
 ## Homelab profile (Linux/Ubuntu)
 
