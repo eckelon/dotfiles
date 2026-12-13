@@ -163,8 +163,9 @@ that domain must never be touched. Superkey is the only key remapper:
 (⌃⌥⇧⌘), plus Caps Lock tap → Escape and held hjkl → arrows. Those `defaults`
 writes only record the state: the run_onchange script clicks the "Remap key to
 hyper key" checkbox through AppleScript so Superkey's own engine installs the
-Right Command → F18 mapping, and the LaunchAgent `com.user.superkey-hyper-remap`
-re-installs that mapping every 10 s because Turbo strips F18 mappings on launch.
+Right Command → F18 mapping. Caps Lock is HID-remapped to F18 as well, so it can
+never latch below the tap; the LaunchAgent `com.user.superkey-hyper-remap`
+restores both mappings every 10 s because Turbo strips F18 mappings on launch.
 
 ## Homelab profile (Linux/Ubuntu)
 

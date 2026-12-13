@@ -21,8 +21,10 @@ defaults write com.knollsoft.Superkey hyperDeleteToForward -int 0
 defaults write com.knollsoft.Superkey seekOptions -int 0
 defaults write com.knollsoft.Superkey minAxCharCount -int 0
 
-# The GUI toggle normally installs this mapping; `defaults write` alone does not.
-hidutil property --set '{"UserKeyMapping":[{"HIDKeyboardModifierMappingSrc":30064771303,"HIDKeyboardModifierMappingDst":30064771181}]}'
+# Both Caps Lock and Right Command are remapped to F18: a Caps Lock that still
+# latches below the event tap would get stuck, and Superkey's engine reads F18
+# for the Caps layer. `defaults write` installs neither mapping.
+hidutil property --set '{"UserKeyMapping":[{"HIDKeyboardModifierMappingSrc":30064771097,"HIDKeyboardModifierMappingDst":30064771181},{"HIDKeyboardModifierMappingSrc":30064771303,"HIDKeyboardModifierMappingDst":30064771181}]}'
 
 killall cfprefsd 2>/dev/null || true
 
