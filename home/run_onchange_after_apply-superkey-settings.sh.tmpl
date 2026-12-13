@@ -34,8 +34,9 @@ if pgrep -qx Superkey; then
   open -a Superkey
 fi
 
-# The same click the GUI performs, so Superkey's engine activates and installs
-# its own mapping; a GUI hiccup must not fail the apply.
+# The same clicks the GUI performs — Hyperkey activation, and the Presets
+# "Remap caps lock to: F18" — so Superkey's own engine installs both mappings and
+# the Caps layer is app-native; a GUI hiccup must not fail the apply.
 osascript <<'APPLESCRIPT' || true
 tell application "Superkey" to reopen
 delay 1
@@ -56,7 +57,16 @@ tell application "System Events" to tell process "Superkey"
   delay 0.6
   click cb
   delay 0.6
-  return (value of cb) as text
+  click checkbox "Presets" of window 1
+  delay 0.6
+  set cb to checkbox "Remap caps lock to:" of group 1 of window 1
+  if value of cb is 0 then click cb
+  delay 0.5
+  click pop up button 1 of group 1 of window 1
+  delay 0.5
+  click menu item "F18" of menu 1 of pop up button 1 of group 1 of window 1
+  delay 0.6
+  return (value of pop up button 1 of group 1 of window 1) as text
 end tell
 APPLESCRIPT
 {{ end -}}
