@@ -8,7 +8,7 @@
     <array>
         <string>/bin/sh</string>
         <string>-c</string>
-        <string>/usr/bin/hidutil property --set '{"UserKeyMapping":[{"HIDKeyboardModifierMappingSrc":30064771097,"HIDKeyboardModifierMappingDst":30064771181},{"HIDKeyboardModifierMappingSrc":30064771303,"HIDKeyboardModifierMappingDst":30064771181}]}'</string>
+        <string>[ "$(/usr/bin/hidutil property -g UserKeyMapping | grep -c -e 30064771097 -e 30064771303)" = 2 ] || /usr/bin/hidutil property --set '{"UserKeyMapping":[{"HIDKeyboardModifierMappingSrc":30064771097,"HIDKeyboardModifierMappingDst":30064771181},{"HIDKeyboardModifierMappingSrc":30064771303,"HIDKeyboardModifierMappingDst":30064771181}]}'</string>
     </array>
     <key>RunAtLoad</key>
     <true/>
