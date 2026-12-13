@@ -165,7 +165,8 @@ writes only record the state: the run_onchange script clicks the "Remap key to
 hyper key" checkbox through AppleScript so Superkey's own engine installs the
 Right Command → F18 mapping. Caps Lock is HID-remapped to F18 as well, so it can
 never latch below the tap; the LaunchAgent `com.user.superkey-hyper-remap`
-checks every 10 s and restores both mappings only when Turbo has stripped them.
+runs once at login — 15 s after login, after Turbo may have stripped them — restores
+both mappings only when Turbo has stripped them, then exits. There is no polling process.
 
 ## Homelab profile (Linux/Ubuntu)
 
