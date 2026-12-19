@@ -167,8 +167,9 @@ Right Command → F18 mapping; the same AppleScript enables Superkey's own
 "Remap caps lock to: F18" preset, so the Caps layer is app-native instead of only
 an external hidutil mapping. Caps Lock is HID-remapped to F18 as well, so it can
 never latch below the tap; the LaunchAgent `com.user.superkey-hyper-remap`
-runs once at login — 15 s after login, after Turbo may have stripped them — restores
-both mappings only when Turbo has stripped them, then exits. There is no polling process.
+runs at login and whenever `WatchPaths` sees Turbo's clipboard WAL change
+(which happens when Turbo launches), restoring both F18 mappings only if
+missing; no polling process.
 
 ## Homelab profile (Linux/Ubuntu)
 
